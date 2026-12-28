@@ -1,0 +1,365 @@
+{
+  "queries": [
+    {
+      "id": "q01",
+      "kind": "search",
+      "query": "session AND cache AND redis",
+      "relevant": [
+        "shop-cache-redis"
+      ],
+      "search": 3,
+      "recall": 2,
+      "search_top": [
+        "shop-config-dump",
+        "shop-session-ttl-bug",
+        "shop-cache-redis"
+      ],
+      "recall_top": [
+        "shop-session-ttl-bug",
+        "shop-cache-redis",
+        "tools-search-skill-doc"
+      ]
+    },
+    {
+      "id": "q02",
+      "kind": "search",
+      "query": "checkout AND (idempotency OR twice)",
+      "relevant": [
+        "shop-checkout-double-charge",
+        "shop-idempotency-pr"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "shop-checkout-double-charge"
+      ],
+      "recall_top": [
+        "shop-checkout-double-charge"
+      ]
+    },
+    {
+      "id": "q03",
+      "kind": "anchored",
+      "query": "example-org/shop#42",
+      "relevant": [
+        "shop-idempotency-pr"
+      ],
+      "refs": 1
+    },
+    {
+      "id": "q04",
+      "kind": "search",
+      "query": "analytics AND read-only AND dev",
+      "relevant": [
+        "infra-analytics-readonly"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "infra-analytics-readonly"
+      ],
+      "recall_top": [
+        "infra-analytics-readonly"
+      ]
+    },
+    {
+      "id": "q05",
+      "kind": "search",
+      "query": "postgres AND upgrade AND (postpone OR partman)",
+      "relevant": [
+        "infra-postgres-postpone"
+      ],
+      "search": null,
+      "recall": null,
+      "search_top": [],
+      "recall_top": []
+    },
+    {
+      "id": "q06",
+      "kind": "search",
+      "query": "gather",
+      "relevant": [
+        "notes-gather-command"
+      ],
+      "search": 3,
+      "recall": 1,
+      "search_top": [
+        "crawler-gather-meta",
+        "shop-pricing-more-data",
+        "notes-gather-command"
+      ],
+      "recall_top": [
+        "notes-gather-command",
+        "shop-pricing-more-data",
+        "crawler-gather-meta"
+      ]
+    },
+    {
+      "id": "q07",
+      "kind": "search",
+      "query": "gather",
+      "relevant": [
+        "notes-gather-command"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "notes-gather-command"
+      ],
+      "recall_top": [
+        "notes-gather-command"
+      ]
+    },
+    {
+      "id": "q08",
+      "kind": "search",
+      "query": "extractor AND (regex OR readability)",
+      "relevant": [
+        "crawler-extractor-readability"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "crawler-extractor-readability",
+        "tools-search-skill-doc",
+        "notes-extractor-frontmatter"
+      ],
+      "recall_top": [
+        "crawler-extractor-readability",
+        "tools-search-skill-doc",
+        "notes-extractor-frontmatter"
+      ]
+    },
+    {
+      "id": "q09",
+      "kind": "search",
+      "query": "feature AND flag AND (hosted OR cost)",
+      "relevant": [
+        "shop-feature-flags"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "shop-feature-flags"
+      ],
+      "recall_top": [
+        "shop-feature-flags"
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "search",
+      "query": "restore AND drill",
+      "relevant": [
+        "infra-restore-drill"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "infra-restore-drill"
+      ],
+      "recall_top": [
+        "infra-restore-drill"
+      ]
+    },
+    {
+      "id": "q11",
+      "kind": "search",
+      "query": "spot AND release",
+      "relevant": [
+        "infra-ci-spot"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "infra-ci-spot"
+      ],
+      "recall_top": [
+        "infra-ci-spot"
+      ]
+    },
+    {
+      "id": "q12",
+      "kind": "search",
+      "query": "429 OR \"Retry-After\"",
+      "relevant": [
+        "crawler-rate-limit"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "crawler-rate-limit"
+      ],
+      "recall_top": [
+        "crawler-rate-limit"
+      ]
+    },
+    {
+      "id": "q13",
+      "kind": "search",
+      "query": "conflict AND sync",
+      "relevant": [
+        "notes-sync-conflicts"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "notes-sync-conflicts"
+      ],
+      "recall_top": [
+        "notes-sync-conflicts"
+      ]
+    },
+    {
+      "id": "q14",
+      "kind": "search",
+      "query": "bm25 AND product",
+      "relevant": [
+        "shop-product-search-bm25"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "shop-product-search-bm25",
+        "tools-search-skill-doc"
+      ],
+      "recall_top": [
+        "shop-product-search-bm25",
+        "tools-search-skill-doc"
+      ]
+    },
+    {
+      "id": "q15",
+      "kind": "search",
+      "query": "ttl AND bug",
+      "relevant": [
+        "shop-session-ttl-bug"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "shop-session-ttl-bug"
+      ],
+      "recall_top": [
+        "shop-session-ttl-bug"
+      ]
+    },
+    {
+      "id": "q16",
+      "kind": "unarchived",
+      "query": "logo AND colour*",
+      "relevant": [],
+      "returned": 0
+    },
+    {
+      "id": "q17",
+      "kind": "unarchived",
+      "query": "domain AND renew*",
+      "relevant": [],
+      "returned": 0
+    },
+    {
+      "id": "q18",
+      "kind": "search",
+      "query": "deploy* AND freeze",
+      "relevant": [
+        "infra-deploy-freeze"
+      ],
+      "search": 2,
+      "recall": 1,
+      "search_top": [
+        "infra-board-snapshots",
+        "infra-deploy-freeze"
+      ],
+      "recall_top": [
+        "infra-deploy-freeze",
+        "infra-board-snapshots"
+      ]
+    },
+    {
+      "id": "q19",
+      "kind": "search",
+      "query": "billing AND migration",
+      "relevant": [
+        "shop-billing-postpone"
+      ],
+      "search": 2,
+      "recall": 1,
+      "search_top": [
+        "shop-board-billing",
+        "shop-billing-postpone"
+      ],
+      "recall_top": [
+        "shop-billing-postpone",
+        "shop-board-billing"
+      ]
+    },
+    {
+      "id": "q20",
+      "kind": "search",
+      "query": "prox* AND rotat*",
+      "relevant": [
+        "crawler-proxy-pool"
+      ],
+      "search": 1,
+      "recall": 1,
+      "search_top": [
+        "crawler-proxy-pool",
+        "crawler-proxy-mention"
+      ],
+      "recall_top": [
+        "crawler-proxy-pool",
+        "crawler-proxy-mention"
+      ]
+    },
+    {
+      "id": "q21",
+      "kind": "search",
+      "query": "nightly AND export",
+      "relevant": [
+        "infra-cron-export"
+      ],
+      "search": 4,
+      "recall": 1,
+      "search_top": [
+        "infra-export-log-1",
+        "infra-export-log-2",
+        "infra-export-log-3"
+      ],
+      "recall_top": [
+        "infra-cron-export",
+        "infra-export-log-3",
+        "infra-export-log-2"
+      ]
+    },
+    {
+      "id": "q22",
+      "kind": "search",
+      "query": "index AND rebuild",
+      "relevant": [
+        "notes-index-weekly"
+      ],
+      "search": 2,
+      "recall": 2,
+      "search_top": [
+        "notes-index-board",
+        "notes-index-weekly"
+      ],
+      "recall_top": [
+        "notes-index-board",
+        "notes-index-weekly"
+      ]
+    }
+  ],
+  "summary": {
+    "scored": 19,
+    "search": {
+      "recall@5": 18,
+      "mrr@10": 0.759
+    },
+    "recall": {
+      "recall@5": 18,
+      "mrr@10": 0.895
+    }
+  }
+}

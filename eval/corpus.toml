@@ -1,0 +1,389 @@
+# Synthetic corpus for the retrieval eval (eval/README.md).
+#
+# Five made-up projects, 36 sessions between 2026-03-04 and 2026-06-12. Every
+# session is written to look like the cases that make retrieval hard in a real
+# archive: the decision sits in a long human sentence while a config dump repeats
+# the same words; a name is shared by unrelated code in another project; the
+# archive holds the search tool's own documentation; a later recap of a decision
+# would match its own question. Nothing here comes from a real transcript.
+#
+# Each session becomes one transcript: <project>/<id>.jsonl, one record per
+# message, one minute apart from `start`.
+
+[[session]]
+id = "shop-cache-redis"
+project = "-home-dev-shop"
+start = "2026-03-04T10:00:00Z"
+messages = [
+  ["user", "Every deploy logs all our customers out and support is getting angry. Can you look at the session cache?"],
+  ["assistant", "The sessions live in Memcached. Memcached evicts keys whenever it is under memory pressure, and a deploy restarts the web workers, which warms a new set of keys and pushes the old sessions out. So a deploy logs people out because the cache throws their sessions away, not because the cookies are wrong."],
+  ["user", "Then we move the session cache to Redis. Redis keeps a session until its TTL ends instead of evicting it, and we already run Redis for the job queue, so it costs us no new service. Write that down as the decision and why."],
+  ["assistant", "Decision recorded: session cache moves from Memcached to Redis, because Memcached evicts sessions under memory pressure and every deploy logged users out; Redis keeps them until the TTL ends, and it already runs for the job queue."],
+]
+
+[[session]]
+id = "shop-config-dump"
+project = "-home-dev-shop"
+start = "2026-03-10T15:00:00Z"
+messages = [
+  ["user", "print the cache and session config"],
+  ["assistant", """{"cache": {"backend": "redis", "redis_url": "redis://cache:6379/0", "session_ttl": 86400},
+ "session": {"store": "redis", "cookie": "shop_session", "redis_prefix": "sess:", "cache": "redis"},
+ "workers": [{"name": "web-1", "redis_pool": 16, "cache": "redis", "session": "redis"},
+             {"name": "web-2", "redis_pool": 16, "cache": "redis", "session": "redis"},
+             {"name": "web-3", "redis_pool": 16, "cache": "redis", "session": "redis"}]}"""],
+]
+
+[[session]]
+id = "shop-checkout-double-charge"
+project = "-home-dev-shop"
+start = "2026-03-15T09:00:00Z"
+messages = [
+  ["user", "Two customers were charged twice at checkout yesterday. Find out why."],
+  ["assistant", "The payment provider retries its webhook when our endpoint answers slowly. The checkout handler treats each delivery as a new payment confirmation, so a slow answer followed by a retry creates a duplicate order and a duplicate capture."],
+  ["user", "So the fix is an idempotency key: store the provider's event id and ignore a delivery we have already processed. A retry must never create a second order."],
+]
+
+[[session]]
+id = "shop-idempotency-pr"
+project = "-home-dev-shop"
+start = "2026-03-16T11:00:00Z"
+messages = [
+  ["user", "Open the PR for the webhook idempotency key."],
+  ["assistant", "Opened example-org/shop#42: the checkout webhook stores the provider event id in a unique column and returns 200 for a delivery it has already seen, so a duplicate delivery no longer creates an order."],
+]
+
+[[session]]
+id = "infra-analytics-readonly"
+project = "-home-dev-infra"
+start = "2026-03-20T14:00:00Z"
+messages = [
+  ["user", "The analytics service needs to read the orders database in dev. Give it the least access that works."],
+  ["assistant", "Granted the analytics service account a read-only role on the dev orders database: it can select from the reporting views and nothing else. Writes, schema changes and the raw tables stay out of reach."],
+  ["user", "Good. Keep it read-only in dev until we see what the dashboards actually query."],
+]
+
+[[session]]
+id = "infra-iam-dump"
+project = "-home-dev-infra"
+start = "2026-03-22T16:00:00Z"
+messages = [
+  ["user", "dump the IAM bindings for dev"],
+  ["assistant", """[{"member": "serviceAccount:analytics@dev", "role": "roles/readonly.viewer"},
+ {"member": "serviceAccount:web@dev", "role": "roles/db.client"},
+ {"member": "serviceAccount:analytics@dev", "role": "roles/logging.viewer"},
+ {"member": "group:dev-team", "role": "roles/readonly.viewer"},
+ {"member": "serviceAccount:ci@dev", "role": "roles/editor"}]"""],
+]
+
+[[session]]
+id = "infra-postgres-postpone"
+project = "-home-dev-infra"
+start = "2026-04-02T10:00:00Z"
+messages = [
+  ["user", "Are we ready to upgrade Postgres from 15 to 16 this month?"],
+  ["assistant", "Not yet. The partitioning extension we use, pg_partman, has no release for 16 in our package repository, and the orders tables depend on it for monthly partitions."],
+  ["user", "Then we postpone the upgrade until pg_partman ships a build for 16. I do not want to run a hand-built extension on the orders database."],
+]
+
+[[session]]
+id = "infra-postgres-runbook"
+project = "-home-dev-infra"
+start = "2026-04-05T13:00:00Z"
+messages = [
+  ["user", "write the generic postgres upgrade runbook"],
+  ["assistant", "Postgres upgrade runbook. 1. Take a postgres backup and test the restore. 2. Run pg_upgrade --check against the new postgres version. 3. Stop writes. 4. Run the postgres upgrade with --link. 5. Analyze the upgraded postgres cluster. 6. Re-enable writes. 7. Keep the old postgres data directory until the upgrade has run a week."],
+]
+
+[[session]]
+id = "notes-gather-command"
+project = "-home-dev-notes"
+start = "2026-04-08T09:00:00Z"
+messages = [
+  ["user", "Add a command that collects all my notes from the project folders into one digest."],
+  ["assistant", "Added `notes gather`: it walks the configured folders, reads every markdown note and writes one digest sorted by date."],
+  ["user", "It should skip hidden directories, I keep drafts in .scratch. Make gather ignore anything that starts with a dot."],
+]
+
+[[session]]
+id = "crawler-gather-meta"
+project = "-home-dev-crawler"
+start = "2026-04-09T10:00:00Z"
+messages = [
+  ["user", "the page parser needs the meta tags"],
+  ["assistant", "Added gather_meta(page): it reads the og: and twitter: meta tags. gather_meta returns a dict, and the parser calls gather_meta once per page; the tests cover gather_meta on pages without a head."],
+]
+
+[[session]]
+id = "shop-pricing-more-data"
+project = "-home-dev-shop"
+start = "2026-04-10T15:00:00Z"
+messages = [
+  ["user", "Should we change the shipping price now?"],
+  ["assistant", "I would gather more data first: two weeks of orders is too little to see whether the free-shipping threshold changes the basket size. Let us gather a month and decide then."],
+]
+
+[[session]]
+id = "crawler-extractor-readability"
+project = "-home-dev-crawler"
+start = "2026-04-12T10:00:00Z"
+messages = [
+  ["user", "The article text keeps coming out with the navigation menu in it, and nested tables break it completely."],
+  ["assistant", "The extractor uses regular expressions to cut the body out of the HTML, and a regex cannot track nesting: a table inside a table ends the match early, and menus look like content to it."],
+  ["user", "Rewrite the extractor on top of a readability-style parser instead of regex. It scores blocks by text density, so menus drop out and nesting stops mattering."],
+]
+
+[[session]]
+id = "crawler-extractor-tests"
+project = "-home-dev-crawler"
+start = "2026-04-13T10:00:00Z"
+messages = [
+  ["user", "add tests for the extractor"],
+  ["assistant", "Added extractor tests: extractor on an empty page, extractor on a page with only a menu, extractor on a page with two articles. All extractor tests pass."],
+]
+
+[[session]]
+id = "notes-extractor-frontmatter"
+project = "-home-dev-notes"
+start = "2026-04-14T10:00:00Z"
+messages = [
+  ["user", "the frontmatter extractor chokes on tabs"],
+  ["assistant", "Fixed the frontmatter extractor: it now accepts tabs before keys. The extractor still rejects a regex-looking key, which is intended."],
+]
+
+[[session]]
+id = "tools-search-skill-doc"
+project = "-home-dev-tools"
+start = "2026-04-15T10:00:00Z"
+messages = [
+  ["user", "show me the search skill file"],
+  ["assistant", """# session-search skill
+Use it to find in which session something was decided. Examples:
+  funes search 'session AND cache AND redis'
+  funes search 'extractor AND (regex OR readability)'
+  funes search 'bm25 AND product'
+Read the whole session with recall before answering; a snippet is not the answer."""],
+]
+
+[[session]]
+id = "shop-feature-flags"
+project = "-home-dev-shop"
+start = "2026-04-20T10:00:00Z"
+messages = [
+  ["user", "The hosted feature flag service wants to triple the price at renewal."],
+  ["assistant", "We use flags for eleven switches and no targeting rules. A flags table in our own Postgres with a five-minute in-process cache covers that."],
+  ["user", "Then we drop the hosted service when the contract ends. The cost is not worth it for on/off switches; we can revisit if we ever need percentage rollouts."],
+]
+
+[[session]]
+id = "infra-restore-drill"
+project = "-home-dev-infra"
+start = "2026-05-02T10:00:00Z"
+messages = [
+  ["user", "Run the quarterly restore drill on the orders database."],
+  ["assistant", "The drill restored last night's base backup, but the WAL archive had stopped two weeks ago, so the restore could not go past the base backup: our real recovery point was a day, not the five minutes we claim."],
+  ["user", "Fix the WAL archiving, alert when it stops, and run the drill again next week."],
+]
+
+[[session]]
+id = "infra-ci-spot"
+project = "-home-dev-infra"
+start = "2026-05-10T10:00:00Z"
+messages = [
+  ["user", "CI runners are our biggest compute line. Can we use spot instances?"],
+  ["assistant", "Pull request builds can run on spot: a preempted job just retries. Release builds sign and publish artifacts, and a preemption halfway leaves a half-published release."],
+  ["user", "Spot for pull requests, on-demand for release builds. Saving a few dollars is not worth a broken release."],
+]
+
+[[session]]
+id = "shop-product-search-bm25"
+project = "-home-dev-shop"
+start = "2026-05-14T10:00:00Z"
+messages = [
+  ["user", "Product search ranks long descriptions above the product whose title matches."],
+  ["assistant", "bm25 weighs every column the same by default, so a long description that repeats a word beats a short title. I gave the title column a weight of 10 in the bm25 call and the description 1; product titles now rank first."],
+]
+
+[[session]]
+id = "crawler-rate-limit"
+project = "-home-dev-crawler"
+start = "2026-05-20T10:00:00Z"
+messages = [
+  ["user", "The news site started answering 429 to the crawler."],
+  ["assistant", "We fetch in parallel with no delay. I added exponential backoff with jitter and the crawler now honours the Retry-After header; at most two requests in flight per host."],
+]
+
+[[session]]
+id = "shop-session-ttl-bug"
+project = "-home-dev-shop"
+start = "2026-05-25T10:00:00Z"
+messages = [
+  ["user", "Users with remember-me get logged out after a day. Is it the Redis session cache?"],
+  ["assistant", "Yes: the session TTL in Redis is fixed at 86400 seconds for every session, so the remember-me cookie outlives its session. The cache config sets one TTL for all sessions."],
+  ["user", "Set the Redis TTL from the cookie: thirty days for remember-me sessions, one day otherwise. That is the TTL bug fix."],
+  ["assistant", "Done: the session store passes the cookie's max-age as the Redis TTL. The session cache keeps remember-me sessions for thirty days."],
+]
+
+[[session]]
+id = "notes-sync-conflicts"
+project = "-home-dev-notes"
+start = "2026-06-01T10:00:00Z"
+messages = [
+  ["user", "When I edit the same note on the laptop and the desktop, sync keeps only one version."],
+  ["assistant", "Sync compares modification times and keeps the newer file; the other edit is lost."],
+  ["user", "Keep last-writer-wins, but write the losing version next to it as a conflict copy, so a sync never deletes an edit."],
+]
+
+[[session]]
+id = "shop-retro-june"
+project = "-home-dev-shop"
+start = "2026-06-12T10:00:00Z"
+messages = [
+  ["user", "Quarter retro notes, please."],
+  ["assistant", "Retro: we moved the session cache to Redis, fixed the session TTL bug, postponed the Postgres 16 upgrade until pg_partman ships, added the checkout idempotency key, and dropped the hosted feature flag service at renewal."],
+]
+
+[[session]]
+id = "tools-shell-aliases"
+project = "-home-dev-tools"
+start = "2026-06-05T10:00:00Z"
+messages = [
+  ["user", "add an alias for the test runner"],
+  ["assistant", "Added `t` as an alias for the test runner with the quiet flag."],
+]
+
+# Added for the dump-aware session selection experiment, modelled on repeated
+# board snapshots outranking a prose decision, before the variants were measured.
+
+[[session]]
+id = "infra-board-snapshots"
+project = "-home-dev-infra"
+start = "2026-05-05T10:00:00Z"
+messages = [
+  ["user", "show the board"],
+  ["assistant", """{"items": [{"itemId": "PVTI_101", "title": "deploy freeze for December", "status": "Todo"}, {"itemId": "PVTI_102", "title": "deploy runbook", "status": "Done"}]}"""],
+  ["user", "and now?"],
+  ["assistant", """{"items": [{"itemId": "PVTI_101", "title": "deploy freeze for December", "status": "In progress"}, {"itemId": "PVTI_103", "title": "freeze exceptions list", "status": "Todo"}]}"""],
+  ["user", "once more after the sync"],
+  ["assistant", """{"items": [{"itemId": "PVTI_101", "title": "deploy freeze for December", "status": "Done"}, {"itemId": "PVTI_103", "title": "freeze exceptions list", "status": "Done"}]}"""],
+]
+
+[[session]]
+id = "infra-deploy-freeze"
+project = "-home-dev-infra"
+start = "2026-05-06T10:00:00Z"
+messages = [
+  ["user", "Half the team is away from December 20 to January 5. What do we do about releases?"],
+  ["assistant", "We freeze deploys for those two weeks: with half the team away, a bad deploy would sit broken for days before anyone who knows the code could fix it. Only security fixes go out, and each needs two approvals."],
+]
+
+[[session]]
+id = "shop-board-billing"
+project = "-home-dev-shop"
+start = "2026-05-08T10:00:00Z"
+messages = [
+  ["user", "board snapshot"],
+  ["assistant", """{"items": [{"itemId": "PVTI_201", "title": "billing migration to new provider", "status": "Todo"}, {"itemId": "PVTI_202", "title": "billing export", "status": "Todo"}]}"""],
+  ["user", "again"],
+  ["assistant", """{"items": [{"itemId": "PVTI_201", "title": "billing migration to new provider", "status": "Blocked"}, {"itemId": "PVTI_203", "title": "migration dry run", "status": "Todo"}]}"""],
+  ["user", "after triage"],
+  ["assistant", """{"items": [{"itemId": "PVTI_201", "title": "billing migration to new provider", "status": "Later"}, {"itemId": "PVTI_203", "title": "migration dry run", "status": "Later"}]}"""],
+]
+
+[[session]]
+id = "shop-billing-postpone"
+project = "-home-dev-shop"
+start = "2026-05-09T10:00:00Z"
+messages = [
+  ["user", "The tax rules change in July. Should the billing migration still go out in June?"],
+  ["assistant", "No: we postpone the billing migration until after the July tax change. Migrating in June means adapting the new provider to the tax change a month later, and reconciling invoices twice in two months."],
+]
+
+[[session]]
+id = "crawler-proxy-pool"
+project = "-home-dev-crawler"
+start = "2026-05-12T10:00:00Z"
+messages = [
+  ["user", "dump the proxy pool"],
+  ["assistant", """[{"proxy": "p1:8080", "rotation": "per-host", "healthy": true}, {"proxy": "p2:8080", "rotation": "per-host", "healthy": true}]"""],
+  ["user", "and the backup pool"],
+  ["assistant", """[{"proxy": "b1:8080", "rotation": "per-host", "healthy": false}, {"proxy": "b2:8080", "rotation": "per-host", "healthy": true}]"""],
+  ["user", "the news site keeps dropping our session. Why per host?"],
+  ["assistant", "We rotate proxies per host, not per request: rotating on every request changed our address mid-session, and the site tied its session cookie to the address, so every page after the first was logged out. Per host keeps one address for a site's whole session."],
+  ["user", "dump the pool once more"],
+  ["assistant", """[{"proxy": "p1:8080", "rotation": "per-host", "healthy": true}, {"proxy": "p3:8080", "rotation": "per-host", "healthy": true}]"""],
+]
+
+[[session]]
+id = "crawler-proxy-mention"
+project = "-home-dev-crawler"
+start = "2026-05-15T10:00:00Z"
+messages = [
+  ["user", "add a second news site to the crawl list"],
+  ["assistant", "Added it. Proxy rotation stays as it is; the new site needs no login."],
+]
+
+# Added as controls, before measuring:
+# q21 is a control with three competing sessions that mention the words in
+# passing; q22 is a board session whose own prompts match the query.
+
+[[session]]
+id = "infra-cron-export"
+project = "-home-dev-infra"
+start = "2026-05-16T10:00:00Z"
+messages = [
+  ["user", "dump the cron table"],
+  ["assistant", """[{"job": "nightly export", "at": "03:30", "owner": "data"}, {"job": "billing close", "at": "00:00", "owner": "finance"}]"""],
+  ["user", "and the old one"],
+  ["assistant", """[{"job": "nightly export", "at": "00:00", "owner": "data"}, {"job": "billing close", "at": "00:00", "owner": "finance"}]"""],
+  ["user", "So why did we move it?"],
+  ["assistant", "The nightly export now runs at 03:30 because the billing close job holds table locks until about 03:00; at midnight the export waited on those locks and timed out every few days."],
+]
+
+[[session]]
+id = "infra-export-log-1"
+project = "-home-dev-infra"
+start = "2026-05-18T10:00:00Z"
+messages = [
+  ["user", "did the nightly export finish?"],
+  ["assistant", "Yes, the nightly export finished and wrote 41 files."],
+]
+
+[[session]]
+id = "infra-export-log-2"
+project = "-home-dev-infra"
+start = "2026-05-21T10:00:00Z"
+messages = [
+  ["user", "check the nightly export log for warnings"],
+  ["assistant", "The nightly export log has two warnings about empty partitions, nothing else."],
+]
+
+[[session]]
+id = "infra-export-log-3"
+project = "-home-dev-infra"
+start = "2026-05-24T10:00:00Z"
+messages = [
+  ["user", "add the new table to the nightly export"],
+  ["assistant", "Added; the nightly export picks it up from tomorrow."],
+]
+
+[[session]]
+id = "notes-index-board"
+project = "-home-dev-notes"
+start = "2026-05-26T10:00:00Z"
+messages = [
+  ["user", "show the index rebuild board"],
+  ["assistant", """{"items": [{"itemId": "PVTI_301", "title": "index rebuild weekly", "status": "Todo"}]}"""],
+  ["user", "index rebuild board again after triage"],
+  ["assistant", """{"items": [{"itemId": "PVTI_301", "title": "index rebuild weekly", "status": "Done"}, {"itemId": "PVTI_302", "title": "index rebuild metrics", "status": "Todo"}]}"""],
+  ["assistant", """{"items": [{"itemId": "PVTI_302", "title": "index rebuild metrics", "status": "Done"}]}"""],
+]
+
+[[session]]
+id = "notes-index-weekly"
+project = "-home-dev-notes"
+start = "2026-05-27T10:00:00Z"
+messages = [
+  ["user", "How often should we rebuild the search index?"],
+  ["assistant", "Weekly, not on every edit: a full rebuild takes forty seconds and locks the notes while it runs, and new notes are already searchable through the small daily index. We rebuild once a week at night."],
+]

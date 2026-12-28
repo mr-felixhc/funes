@@ -1,0 +1,199 @@
+# Questions for the retrieval eval (eval/README.md), with their judgements.
+#
+# `query` is the FTS5 query a caller would type for `question`. The queries are
+# frozen: changing one to make a
+# number go up defeats the eval. `relevant` lists the sessions that answer the
+# question (any one of them counts). `asked` is when the question is asked: only
+# sessions that started before it are ranked, as in the historical run, so a later
+# recap of the same decision cannot answer its own question.
+#
+# Kinds:
+#   search      the ranking has to find it (scored)
+#   anchored    the question carries a PR/issue ref; `funes refs` answers it
+#               exactly and ranking plays no part (reported, not scored)
+#   unarchived  the answer predates the archive; no retriever can find it
+#               (reported, not scored: any session returned is a false positive)
+
+[[query]]
+id = "q01"
+kind = "search"
+question = "Why did we move the session cache to Redis?"
+query = "session AND cache AND redis"
+relevant = ["shop-cache-redis"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q02"
+kind = "search"
+question = "How did we fix customers being charged twice at checkout?"
+query = "checkout AND (idempotency OR twice)"
+relevant = ["shop-checkout-double-charge", "shop-idempotency-pr"]
+asked = "2026-04-01"
+
+[[query]]
+id = "q03"
+kind = "anchored"
+question = "Where did we work on example-org/shop#42?"
+query = "example-org/shop#42"
+relevant = ["shop-idempotency-pr"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q04"
+kind = "search"
+question = "What read-only access did the analytics service get in dev?"
+query = "analytics AND read-only AND dev"
+relevant = ["infra-analytics-readonly"]
+asked = "2026-04-01"
+
+[[query]]
+id = "q05"
+kind = "search"
+question = "Why did we postpone the Postgres 16 upgrade?"
+query = "postgres AND upgrade AND (postpone OR partman)"
+relevant = ["infra-postgres-postpone"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q06"
+kind = "search"
+question = "In which session did I create the gather command?"
+query = "gather"
+relevant = ["notes-gather-command"]
+asked = "2026-05-01"
+
+[[query]]
+id = "q07"
+kind = "search"
+question = "In which session did I create the gather command? (scoped to the notes project)"
+query = "gather"
+project = "notes"
+relevant = ["notes-gather-command"]
+asked = "2026-05-01"
+
+[[query]]
+id = "q08"
+kind = "search"
+question = "Why did we rewrite the HTML extractor?"
+query = "extractor AND (regex OR readability)"
+relevant = ["crawler-extractor-readability"]
+asked = "2026-05-01"
+
+[[query]]
+id = "q09"
+kind = "search"
+question = "What did we decide about the hosted feature flag service?"
+query = "feature AND flag AND (hosted OR cost)"
+relevant = ["shop-feature-flags"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q10"
+kind = "search"
+question = "What did the last restore drill find?"
+query = "restore AND drill"
+relevant = ["infra-restore-drill"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q11"
+kind = "search"
+question = "Why are release builds not on spot instances?"
+query = "spot AND release"
+relevant = ["infra-ci-spot"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q12"
+kind = "search"
+question = "How did we deal with the 429s from the news site?"
+query = "429 OR \"Retry-After\""
+relevant = ["crawler-rate-limit"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q13"
+kind = "search"
+question = "What did we decide about sync conflicts in the notes app?"
+query = "conflict AND sync"
+relevant = ["notes-sync-conflicts"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q14"
+kind = "search"
+question = "How did we make product titles rank above descriptions?"
+query = "bm25 AND product"
+relevant = ["shop-product-search-bm25"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q15"
+kind = "search"
+question = "How was the session TTL bug fixed?"
+query = "ttl AND bug"
+relevant = ["shop-session-ttl-bug"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q16"
+kind = "unarchived"
+question = "What colours did we pick for the logo in February?"
+query = "logo AND colour*"
+relevant = []
+asked = "2026-06-10"
+
+[[query]]
+id = "q17"
+kind = "unarchived"
+question = "Who renewed the shop domain in January?"
+query = "domain AND renew*"
+relevant = []
+asked = "2026-06-10"
+
+# Added for the dump-aware session selection experiment,
+# before the variants were measured: q18 and q19 put repeated board dumps against
+# the one narrative answer; q20 is the control, where the answer's own session is
+# mostly dumps.
+
+[[query]]
+id = "q18"
+kind = "search"
+question = "Why do we freeze deploys in December?"
+query = "deploy* AND freeze"
+relevant = ["infra-deploy-freeze"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q19"
+kind = "search"
+question = "Why was the billing migration postponed?"
+query = "billing AND migration"
+relevant = ["shop-billing-postpone"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q20"
+kind = "search"
+question = "Why do we rotate proxies per host?"
+query = "prox* AND rotat*"
+relevant = ["crawler-proxy-pool"]
+asked = "2026-06-10"
+
+# Added as controls, before measuring.
+
+[[query]]
+id = "q21"
+kind = "search"
+question = "Why does the nightly export run at 03:30?"
+query = "nightly AND export"
+relevant = ["infra-cron-export"]
+asked = "2026-06-10"
+
+[[query]]
+id = "q22"
+kind = "search"
+question = "How often do we rebuild the search index, and why?"
+query = "index AND rebuild"
+relevant = ["notes-index-weekly"]
+asked = "2026-06-10"

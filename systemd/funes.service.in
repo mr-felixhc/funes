@@ -1,0 +1,8 @@
+[Unit]
+Description=Funes - archive Claude Code sessions to SQLite
+
+[Service]
+Type=oneshot
+ExecStart=@EXEC@
+Nice=10
+@ENVIRONMENT@

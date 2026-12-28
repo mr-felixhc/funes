@@ -1,0 +1,76 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+# A newer push to a PR replaces its run. Each push to dev/main gets its own group:
+# in a shared group GitHub would drop a pending run when a third one arrives, even
+# without cancel-in-progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: pytest (Python ${{ matrix.python }}${{ matrix.os == 'macos-latest' && ', macOS' || '' }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        # The minimum in pyproject.toml and the latest stable release.
+        python: ["3.12", "3.x"]
+        # macOS once, on the latest Python: funes needs only POSIX calls (fcntl, pread).
+        # os must be a matrix key: an include that only matched python would merge into
+        # the Ubuntu 3.x job instead of adding one.
+        include:
+          - python: "3.x"
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          check-latest: ${{ matrix.python == '3.x' }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: lint
+        run: uvx ruff check --select I,F src tests eval
+      - name: interpreter
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: uv run --locked python -c "import sqlite3, sys; print(sys.version, 'sqlite', sqlite3.sqlite_version)"
+      - name: tests
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        # An empty HOME: no test may lean on a real ~/.claude. umask 022: a file
+        # funes creates must be private by its own mode, not by a strict umask.
+        run: |
+          umask 022
+          mkdir -p "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" uv run --locked pytest -q
+      - name: demo
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: uv run --locked funes demo
+      - name: wheel
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        # The built package, not the checkout: run from outside the repo so the
+        # source tree cannot be imported in its place.
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP"
+          umask 022
+          mkdir -p home
+          export HOME="$RUNNER_TEMP/home"
+          uv run --isolated --no-project --with dist/funes-*.whl funes --help > /dev/null
+          uv run --isolated --no-project --with dist/funes-*.whl funes demo

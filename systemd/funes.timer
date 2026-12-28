@@ -1,0 +1,12 @@
+[Unit]
+Description=Run funes 2 minutes after boot and every 6 hours
+
+[Timer]
+# Both are monotonic: a run is due 2 min after boot (at once if the user manager
+# starts later, at login) and 6 h after the last one. (Persistent= only applies
+# to OnCalendar= timers, so it is not set.)
+OnBootSec=2min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target
